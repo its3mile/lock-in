@@ -1,0 +1,87 @@
+[
+	{
+		"id": "abdominals",
+		"name": "Abdominals",
+		"category": "core"
+	},
+	{
+		"id": "abductors",
+		"name": "Abductors",
+		"category": "legs"
+	},
+	{
+		"id": "adductors",
+		"name": "Adductors",
+		"category": "legs"
+	},
+	{
+		"id": "biceps",
+		"name": "Biceps",
+		"category": "arms"
+	},
+	{
+		"id": "calves",
+		"name": "Calves",
+		"category": "legs"
+	},
+	{
+		"id": "chest",
+		"name": "Chest",
+		"category": "chest"
+	},
+	{
+		"id": "forearms",
+		"name": "Forearms",
+		"category": "arms"
+	},
+	{
+		"id": "glutes",
+		"name": "Glutes",
+		"category": "legs"
+	},
+	{
+		"id": "hamstrings",
+		"name": "Hamstrings",
+		"category": "legs"
+	},
+	{
+		"id": "lats",
+		"name": "Lats",
+		"category": "back"
+	},
+	{
+		"id": "lower back",
+		"name": "Lower back",
+		"category": "back"
+	},
+	{
+		"id": "middle back",
+		"name": "Middle back",
+		"category": "back"
+	},
+	{
+		"id": "neck",
+		"name": "Neck",
+		"category": "shoulders"
+	},
+	{
+		"id": "quadriceps",
+		"name": "Quadriceps",
+		"category": "legs"
+	},
+	{
+		"id": "shoulders",
+		"name": "Shoulders",
+		"category": "shoulders"
+	},
+	{
+		"id": "traps",
+		"name": "Traps",
+		"category": "back"
+	},
+	{
+		"id": "triceps",
+		"name": "Triceps",
+		"category": "arms"
+	}
+]
