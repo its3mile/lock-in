@@ -1,4 +1,4 @@
-import { sqliteTable, text, primaryKey} from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, primaryKey, integer} from 'drizzle-orm/sqlite-core';
 
 export * from './auth.schema';
 
@@ -25,3 +25,32 @@ export const exerciseMuscleGroup = sqliteTable('exercise_muscle_group', {
 		.references(() => muscleGroup.id),
 	role: text('role').notNull()
 }, (table) => [primaryKey({ columns: [table.exerciseId, table.muscleGroupId] })]);
+
+export const activity = sqliteTable('activity', {
+	id: text('id').primaryKey(),
+	name: text('name').unique().notNull(),
+});
+
+export const activityType = sqliteTable('activity_type', {
+	id: text('id').primaryKey(),
+	name: text('name').unique().notNull(),
+	activityId: text('activity_id').notNull().references(() => activity.id),
+});
+
+export const plan = sqliteTable('plan', {
+	id: text('id').primaryKey(),
+	name: text('name').unique().notNull(),
+	createdAt: text('created_at').notNull().$defaultFn(() => new Date().toLocaleDateString()),
+	period: integer('period').notNull()
+});
+
+export const workout = sqliteTable('workout', {
+	id: text('id').primaryKey(),
+	name: text('name').unique().notNull(),
+
+});
+
+export const workoutExercise = sqliteTable('workout_exercise',{
+	workoutId: text('workout_id').notNull().references(() => workout.id),
+	exerciseId: text('exercise_id').notNull().references(() => exercise.id)
+}, (table) => [primaryKey({ columns: [table.workoutId, table.exerciseId] })]);

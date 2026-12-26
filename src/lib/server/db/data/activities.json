@@ -1,0 +1,14 @@
+[
+    {
+        "id": "gym",
+        "name": "Gym"
+    },
+    {
+        "id": "run",
+        "name": "Run"
+    },
+    {
+        "id": "climbing",
+        "name": "Climbing"
+    }
+]

@@ -1,7 +1,8 @@
 import { db } from '#lib/server/db/index.ts'
-import { exercise, muscleGroup, exerciseMuscleGroup } from './schema.ts';
+import { exercise, muscleGroup, exerciseMuscleGroup, activity, activityType} from './schema.ts';
 import exerciseDataFile from './data/exercises.json';
 import muscleGroupDataFile from './data/muscle-groups.json';
+import activityDataFile from './data/activities.json';
 
 async function seed() {
 
@@ -40,6 +41,14 @@ async function seed() {
     );
 
     await db.insert(exerciseMuscleGroup).values(exerciseMuscleGroupRows).onConflictDoNothing();
+
+    const activityRows = activityDataFile.map(item => ({
+        id: item.id,
+        name: item.name,
+    }));
+
+    await db.insert(activity).values(activityRows).onConflictDoNothing();
+
 }
 
 export { seed };
