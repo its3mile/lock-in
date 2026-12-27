@@ -54,3 +54,10 @@ export const workoutExercise = sqliteTable('workout_exercise',{
 	workoutId: text('workout_id').notNull().references(() => workout.id),
 	exerciseId: text('exercise_id').notNull().references(() => exercise.id)
 }, (table) => [primaryKey({ columns: [table.workoutId, table.exerciseId] })]);
+
+export const trainingSession = sqliteTable('training_session', {
+	id: text('id').primaryKey(),
+	planId: text('plan_id').notNull().references(() => plan.id),
+	workoutId: text('workout_id').notNull().references(() => workout.id),
+	day: integer('day').notNull(),
+});
