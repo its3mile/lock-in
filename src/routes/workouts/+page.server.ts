@@ -10,14 +10,20 @@ export const load = (async () => {
 		.from(exercise)
 		.orderBy(exercise.name);
 
-	const workouts = await db
-		.select({ workout: workout.name, exercise: exercise.name })
-		.from(workoutExercise)
-		.innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
-		.innerJoin(exercise, eq(exercise.id, workoutExercise.exerciseId))
-		.orderBy(workout.name);
+	const workouts = await db.select().from(workout).orderBy(workout.name);
 
-	return { exercises, workouts };
+	const workoutExercises = await db
+		.select({ workoutId: workoutExercise.workoutId, id: exercise.id, name: exercise.name })
+		.from(workoutExercise)
+		.innerJoin(exercise, eq(exercise.id, workoutExercise.exerciseId));
+
+	return {
+		exercises,
+		workouts: workouts.map((w) => ({
+			...w,
+			exercises: workoutExercises.filter((e) => e.workoutId === w.id)
+		}))
+	};
 }) satisfies PageServerLoad;
 
 export const actions = {

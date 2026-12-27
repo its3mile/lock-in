@@ -11,16 +11,19 @@
 </svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<nav class="flex gap-4 border-b border-slate-200 p-4">
-		<a href="/">Lock In</a>
-		<a href="/plans">Plans</a>
-		<a href="/workouts">Workouts</a>
-		<a href="/exercises">Exercises</a>
+	<nav class="navbar bg-base-200">
+		<a class="btn btn-ghost text-xl" href="/">Lock In</a>
+		<ul class="menu menu-horizontal">
+			<li><a href="/plans">Plans</a></li>
+			<li><a href="/workouts">Workouts</a></li>
+			<li><a href="/activities">Activities</a></li>
+			<li><a href="/exercises">Exercises</a></li>
+		</ul>
 	</nav>
 
 	<main class="flex-1 p-4">
 		{@render children()}
 	</main>
 
-	<footer class="border-t border-slate-200 p-4 text-sm text-slate-500">Lock In</footer>
+	<footer class="border-t border-base-300 p-4 text-sm opacity-60">Lock In</footer>
 </div>

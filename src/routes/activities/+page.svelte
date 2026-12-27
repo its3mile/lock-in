@@ -1,43 +1,31 @@
 <script lang="ts">
-    import type {PageProps} from './$types';
-    let {data} = $props();
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	let search = $state('');
+	const filtered = $derived(
+		data.activities.filter((activity) => activity.name.toLowerCase().includes(search.toLowerCase()))
+	);
 </script>
 
-
-{#snippet table(title: string, rows: Record<string, unknown>[])}
-    <h2>{title} ({rows.length})</h2>
-    <table>
-        <thead>
-            <tr>
-                {#each Object.keys(rows[0] ?? {}) as column}
-                    <th>{column}</th>
-                {/each}
-            </tr>
-        </thead>
-        <tbody>
-            {#each rows as row}
-                <tr>
-                    {#each Object.values(row) as value}
-                        <td>{value}</td>
-                    {/each}
-                </tr>
-            {:else}
-                <tr><td>No Rows</td></tr>
-            {/each}
-        </tbody>
-    </table>
-{/snippet}
-
-{@render table('Activities', data.activities)}
-
-<style>
-	table {
-		border-collapse: collapse;
-	}
-	th,
-	td {
-		border: 1px solid #ccc;
-		padding: 0.25rem 0.5rem;
-		text-align: left;
-	}
-</style>
+<div class="overflow-x-auto rounded-box border border-base-300">
+	<table class="table table-zebra table-sm">
+		<thead>
+			<tr>
+				<th>Name</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each filtered as activity (activity.id)}
+				<tr>
+					<td>{activity.name}</td>
+				</tr>
+			{:else}
+				<tr>
+					<td>No activities found</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>

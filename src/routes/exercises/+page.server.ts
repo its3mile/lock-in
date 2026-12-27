@@ -1,17 +1,24 @@
-import { db } from '#lib/server/db/index.ts';
 import { eq } from 'drizzle-orm';
-import { exercise, muscleGroup, exerciseMuscleGroup } from '#lib/server/db/schema.ts';
+import { db } from '#lib/server/db/index.ts';
+import { exercise, exerciseMuscleGroup, muscleGroup } from '#lib/server/db/schema.ts';
+import type { PageServerLoad } from './$types';
 
+export const load = (async () => {
+	const exercises = await db.select().from(exercise).orderBy(exercise.name);
 
-export const load = async () => {
-    const exercises = await db
-        .select({
-            exercise: exercise.name,
-            muscle: muscleGroup.name,
-            role: exerciseMuscleGroup.role
-        })
-        .from(exerciseMuscleGroup)
-        .innerJoin(exercise, eq(exercise.id, exerciseMuscleGroup.exerciseId))
-        .innerJoin(muscleGroup, eq(muscleGroup.id, exerciseMuscleGroup.muscleGroupId));
-    return { exercises };
-}
+	const muscles = await db
+		.select({
+			exerciseId: exerciseMuscleGroup.exerciseId,
+			name: muscleGroup.name,
+			role: exerciseMuscleGroup.role
+		})
+		.from(exerciseMuscleGroup)
+		.innerJoin(muscleGroup, eq(muscleGroup.id, exerciseMuscleGroup.muscleGroupId));
+
+	return {
+		exercises: exercises.map((e) => ({
+			...e,
+			muscles: muscles.filter((m) => m.exerciseId === e.id)
+		}))
+	};
+}) satisfies PageServerLoad;
