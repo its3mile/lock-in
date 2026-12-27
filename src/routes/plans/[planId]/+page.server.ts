@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db/index.ts';
-import { plan } from '#lib/server/db/schema.ts';
+import { plan, workout } from '#lib/server/db/schema.ts';
 import { eq } from 'drizzle-orm';
 import { error} from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
@@ -11,7 +11,9 @@ export const load = (async ({params}) => {
         error(404, 'Plan not found');
     }
 
-    return { success: true, currentPlan: currentPlan };
+    const workouts = await db.select().from(workout);
+
+    return { success: true, plan: currentPlan, workouts};
 }) satisfies PageServerLoad;
 
 
