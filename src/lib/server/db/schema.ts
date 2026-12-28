@@ -31,12 +31,6 @@ export const activity = sqliteTable('activity', {
 	name: text('name').unique().notNull(),
 });
 
-export const activityType = sqliteTable('activity_type', {
-	id: text('id').primaryKey(),
-	name: text('name').unique().notNull(),
-	activityId: text('activity_id').notNull().references(() => activity.id),
-});
-
 export const plan = sqliteTable('plan', {
 	id: text('id').primaryKey(),
 	name: text('name').unique().notNull(),
@@ -47,7 +41,7 @@ export const plan = sqliteTable('plan', {
 export const workout = sqliteTable('workout', {
 	id: text('id').primaryKey(),
 	name: text('name').unique().notNull(),
-
+	activityId: text('activity_id').notNull().references(() => activity.id),
 });
 
 export const workoutExercise = sqliteTable('workout_exercise',{
@@ -58,6 +52,7 @@ export const workoutExercise = sqliteTable('workout_exercise',{
 export const trainingSession = sqliteTable('training_session', {
 	id: text('id').primaryKey(),
 	planId: text('plan_id').notNull().references(() => plan.id),
-	workoutId: text('workout_id').notNull().references(() => workout.id),
+	workoutId: text('workout_id').references(() => workout.id),
 	day: integer('day').notNull(),
+	activityId: text('activity_id').notNull().references(() => activity.id),
 });

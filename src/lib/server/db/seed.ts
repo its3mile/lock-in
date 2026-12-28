@@ -1,5 +1,5 @@
 import { db } from '#lib/server/db/index.ts'
-import { exercise, muscleGroup, exerciseMuscleGroup, activity, activityType} from './schema.ts';
+import { exercise, muscleGroup, exerciseMuscleGroup, activity} from './schema.ts';
 import exerciseDataFile from './data/exercises.json';
 import muscleGroupDataFile from './data/muscle-groups.json';
 import activityDataFile from './data/activities.json';

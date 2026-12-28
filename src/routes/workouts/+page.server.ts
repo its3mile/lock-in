@@ -1,7 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
-import { exercise, workout, workoutExercise } from '#lib/server/db/schema.ts';
+import { exercise, workout, workoutExercise, activity } from '#lib/server/db/schema.ts';
+import { workoutSchema } from './schema.ts'
 import type { Actions, PageServerLoad } from './$types';
 
 export const load = (async () => {
@@ -11,18 +12,21 @@ export const load = (async () => {
 		.orderBy(exercise.name);
 
 	const workouts = await db.select().from(workout).orderBy(workout.name);
-
+	
 	const workoutExercises = await db
 		.select({ workoutId: workoutExercise.workoutId, id: exercise.id, name: exercise.name })
 		.from(workoutExercise)
 		.innerJoin(exercise, eq(exercise.id, workoutExercise.exerciseId));
+
+	const activities = await db.select().from(activity).orderBy(activity.name);
 
 	return {
 		exercises,
 		workouts: workouts.map((w) => ({
 			...w,
 			exercises: workoutExercises.filter((e) => e.workoutId === w.id)
-		}))
+		})),
+		activities
 	};
 }) satisfies PageServerLoad;
 
@@ -30,22 +34,22 @@ export const actions = {
 	create: async ({ request }) => {
 		const data = await request.formData();
 
-		const name = data.get('name');
-		if (typeof name !== 'string' || !name.trim()) {
-			return fail(400, { message: 'Workout name is required' });
+		const result = workoutSchema.safeParse({
+			name: data.get('name'),
+			activityId: data.get('activityId'),
+			exerciseIds: data.getAll('exerciseId')
+		});
+		if (!result.success) {
+			return fail(400, { message: result.error.issues[0].message });
 		}
-
-		const exerciseIds = data.getAll('exerciseId').map(String);
-		if (exerciseIds.length === 0) {
-			return fail(400, { message: 'Choose at least one exercise' });
-		}
+		const { name, activityId, exerciseIds } = result.data;
 
 		const workoutName = name.trim();
 		const workoutId = workoutName.toLowerCase().replaceAll(' ', '-');
 
 		const created = await db
 			.insert(workout)
-			.values({ id: workoutId, name: workoutName })
+			.values({ id: workoutId, name: workoutName, activityId: activityId })
 			.onConflictDoNothing()
 			.returning();
 		if (created.length === 0) {
