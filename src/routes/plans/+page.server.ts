@@ -32,13 +32,8 @@ export const actions = {
         // Format the plan name by trimming leading and trailing whitespace
         const formattedPlanName = planName.trim();
 
-        // Infer the plan id from the name
-        // Simply trim, convert to lower case and replace any spaces with hyphens
-        const planId = formattedPlanName.toString().toLowerCase().replaceAll(' ', '-');
-
         // Insert the plan into the DB
         const result = await db.insert(plan).values({
-            id: planId,
             name: formattedPlanName,
             period: planPeriod
         }).onConflictDoNothing().returning();

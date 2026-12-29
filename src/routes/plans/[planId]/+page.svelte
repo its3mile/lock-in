@@ -42,9 +42,6 @@
 <!-- the inside of a card, shared by the tray and the grid -->
 {#snippet workoutDetails(workout: ReturnType<typeof findWorkout>)}
 	<h5 class="mb-2 text-xl font-semibold text-slate-800">{workout?.name ?? 'Unknown workout'}</h5>
-	<p class="leading-normal font-light text-slate-600">
-		{workout?.description || 'This is the workout description.'}
-	</p>
 {/snippet}
 
 <section>

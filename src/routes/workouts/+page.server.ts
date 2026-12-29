@@ -1,8 +1,14 @@
 import { fail } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
-import { exercise, workout, workoutExercise, activity } from '#lib/server/db/schema.ts';
-import { workoutSchema } from './schema.ts'
+import {
+	exercise,
+	workout,
+	workoutExercise,
+	activity,
+	exerciseCategory
+} from '#lib/server/db/schema.ts';
+import { workoutSchema } from './schema.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load = (async () => {
@@ -12,7 +18,7 @@ export const load = (async () => {
 		.orderBy(exercise.name);
 
 	const workouts = await db.select().from(workout).orderBy(workout.name);
-	
+
 	const workoutExercises = await db
 		.select({ workoutId: workoutExercise.workoutId, id: exercise.id, name: exercise.name })
 		.from(workoutExercise)
@@ -44,22 +50,53 @@ export const actions = {
 		}
 		const { name, activityId, exerciseIds } = result.data;
 
-		const workoutName = name.trim();
-		const workoutId = workoutName.toLowerCase().replaceAll(' ', '-');
+		// The chosen exercises, with the defaults from their category
+		const exercises = await db
+			.select({
+				id: exercise.id,
+				defaultSets: exerciseCategory.defaultSets,
+				defaultReps: exerciseCategory.defaultReps,
+				defaultDurationSeconds: exerciseCategory.defaultDurationSeconds,
+				defaultDistanceMetres: exerciseCategory.defaultDistanceMetres
+			})
+			.from(exercise)
+			.innerJoin(exerciseCategory, eq(exerciseCategory.id, exercise.categoryId))
+			.where(inArray(exercise.id, exerciseIds));
 
-		const created = await db
-			.insert(workout)
-			.values({ id: workoutId, name: workoutName, activityId: activityId })
-			.onConflictDoNothing()
-			.returning();
-		if (created.length === 0) {
+		// Create the workout and its exercises together, or not at all
+		const created = db.transaction((tx) => {
+			const [newWorkout] = tx
+				.insert(workout)
+				.values({ name, activityId })
+				.onConflictDoNothing()
+				.returning()
+				.all();
+			
+			if (!newWorkout) {
+				return false
+			};
+
+			tx.insert(workoutExercise)
+				.values(
+					exercises.map((item, index) => ({
+						workoutId: newWorkout.id,
+						exerciseId: item.id,
+						position: index,
+						targetSets: item.defaultSets,
+						targetReps: item.defaultReps,
+						targetWeightKg: 0,
+						targetDurationSeconds: item.defaultDurationSeconds,
+						targetDistanceMetres: item.defaultDistanceMetres,
+						targetRestSeconds: 30
+					}))
+				)
+				.run();
+			return true;
+		});
+		if (!created) {
 			return fail(409, { message: 'A workout with this name already exists' });
 		}
 
-		await db
-			.insert(workoutExercise)
-			.values(exerciseIds.map((exerciseId) => ({ workoutId, exerciseId })));
-
-		return { success: true, workoutName };
+		return { success: true, workoutName: name };
 	}
 } satisfies Actions;

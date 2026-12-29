@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
-import { exercise, workout, workoutExercise } from '#lib/server/db/schema.ts';
+import { exercise, exerciseCategory, workout, workoutExercise } from '#lib/server/db/schema.ts';
 import { exerciseIdsSchema } from './schema.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -25,8 +25,34 @@ function replaceExercises(workoutId: string, exerciseIds: string[]) {
 		tx.delete(workoutExercise).where(eq(workoutExercise.workoutId, workoutId)).run();
 
 		if (exerciseIds.length > 0) {
-			const rows = exerciseIds.map((exerciseId) => ({ workoutId, exerciseId }));
-			tx.insert(workoutExercise).values(rows).run();
+			const exercises = db
+				.select({
+					id: exercise.id,
+					defaultSets: exerciseCategory.defaultSets,
+					defaultReps: exerciseCategory.defaultReps,
+					defaultDurationSeconds: exerciseCategory.defaultDurationSeconds,
+					defaultDistanceMetres: exerciseCategory.defaultDistanceMetres
+				})
+				.from(exercise)
+				.innerJoin(exerciseCategory, eq(exercise.categoryId, exerciseCategory.id))
+				.where(inArray(exercise.id, exerciseIds))
+				.all();
+
+			tx.insert(workoutExercise)
+				.values(
+					exercises.map((item, index) => ({
+						workoutId: workoutId,
+						exerciseId: item.id,
+						position: index,
+						targetSets: item.defaultSets,
+						targetReps: item.defaultSets,
+						targetWeightKg: 0,
+						targetDurationSeconds: item.defaultDurationSeconds,
+						targetDistanceMetres: item.defaultDistanceMetres,
+						targetRestSeconds: 30
+					}))
+				)
+				.run();
 		}
 	});
 }

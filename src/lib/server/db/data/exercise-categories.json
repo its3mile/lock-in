@@ -1,0 +1,86 @@
+[
+	{
+		"id": "strength",
+		"name": "Strength",
+		"tracksWeight": true,
+		"tracksReps": true,
+		"tracksDuration": false,
+		"tracksDistance": false,
+		"defaultSets": 3,
+		"defaultReps": 10,
+		"defaultDurationSeconds": null,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "powerlifting",
+		"name": "Powerlifting",
+		"tracksWeight": true,
+		"tracksReps": true,
+		"tracksDuration": false,
+		"tracksDistance": false,
+		"defaultSets": 5,
+		"defaultReps": 5,
+		"defaultDurationSeconds": null,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "olympic weightlifting",
+		"name": "Olympic weightlifting",
+		"tracksWeight": true,
+		"tracksReps": true,
+		"tracksDuration": false,
+		"tracksDistance": false,
+		"defaultSets": 5,
+		"defaultReps": 3,
+		"defaultDurationSeconds": null,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "plyometrics",
+		"name": "Plyometrics",
+		"tracksWeight": false,
+		"tracksReps": true,
+		"tracksDuration": false,
+		"tracksDistance": false,
+		"defaultSets": 3,
+		"defaultReps": 10,
+		"defaultDurationSeconds": null,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "stretching",
+		"name": "Stretching",
+		"tracksWeight": false,
+		"tracksReps": false,
+		"tracksDuration": true,
+		"tracksDistance": false,
+		"defaultSets": 2,
+		"defaultReps": null,
+		"defaultDurationSeconds": 30,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "cardio",
+		"name": "Cardio",
+		"tracksWeight": false,
+		"tracksReps": false,
+		"tracksDuration": true,
+		"tracksDistance": true,
+		"defaultSets": 1,
+		"defaultReps": null,
+		"defaultDurationSeconds": 1800,
+		"defaultDistanceMetres": null
+	},
+	{
+		"id": "strongman",
+		"name": "Strongman",
+		"tracksWeight": true,
+		"tracksReps": true,
+		"tracksDuration": false,
+		"tracksDistance": true,
+		"defaultSets": 3,
+		"defaultReps": null,
+		"defaultDurationSeconds": null,
+		"defaultDistanceMetres": 20
+	}
+]
